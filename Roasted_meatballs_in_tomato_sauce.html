@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roasted meatballs in tomato sauce, step by step</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F2F4EE;--ink:#1D2822;--card:#FFFFFF;--line:#D9DED3;--tomato:#C2302B;--on-tomato:#FFFFFF;--basil:#3F6B4B;--muted:#5F6B63;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141A16;--ink:#EDF1EA;--card:#1E2621;--line:#2E3832;--tomato:#E65A52;--on-tomato:#1A0907;--basil:#86B592;--muted:#9AA79E}}
+:root[data-theme="dark"]{--bg:#141A16;--ink:#EDF1EA;--card:#1E2621;--line:#2E3832;--tomato:#E65A52;--on-tomato:#1A0907;--basil:#86B592;--muted:#9AA79E}
+html{scroll-padding-top:env(safe-area-inset-top,0px);height:100%}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:"Bricolage Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:19px;line-height:1.5}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.wrap{max-width:620px;margin:0 auto;padding:0 20px 150px}
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);z-index:9;padding:14px 0 10px}
+.bar{display:flex;gap:4px;margin-bottom:12px}
+.bar i{flex:1;height:5px;border-radius:3px;background:var(--line)}
+.bar i.on{background:var(--basil)}
+.timer{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:14px;padding:8px 10px 8px 14px;background:var(--card)}
+.timer .lbl{color:var(--muted);font-size:15px}
+.timer .t{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;margin-right:auto;letter-spacing:.5px}
+.timer.run{border-color:var(--tomato)}
+.timer.done{background:var(--tomato);border-color:var(--tomato);color:var(--on-tomato)}
+.timer.done .lbl{color:inherit}
+button{font:inherit;cursor:pointer;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;min-height:44px}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--tomato);outline-offset:2px}
+h1{font-size:34px;line-height:1.1;font-weight:800;margin:26px 0 8px;letter-spacing:-.5px}
+h2{font-size:30px;line-height:1.15;font-weight:800;margin:24px 0 12px;letter-spacing:-.4px}
+h3{font-size:19px;margin:24px 0 6px;font-weight:600}
+.sub{color:var(--muted);margin:0 0 6px}
+.count{color:var(--muted);font-size:16px;margin:22px 0 0}
+p{margin:0 0 14px;max-width:34em}
+.uses{border-left:4px solid var(--basil);padding:2px 0 2px 14px;margin:20px 0}
+.uses b{display:block;font-weight:600;color:var(--basil);margin-bottom:2px}
+.tip{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 16px;margin:18px 0;font-size:17px}
+.go{margin-top:6px;background:var(--tomato);border-color:var(--tomato);color:var(--on-tomato);font-weight:600}
+ul{list-style:none;padding:0;margin:0}
+li label{display:flex;gap:12px;align-items:flex-start;padding:7px 0;cursor:pointer}
+li input{width:22px;height:22px;margin-top:3px;accent-color:var(--basil);flex:none}
+li input:checked+span{text-decoration:line-through;color:var(--muted)}
+.nav{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));z-index:9}
+.nav div{max-width:620px;margin:0 auto;display:flex;gap:12px}
+.nav button{flex:1;font-size:20px;font-weight:600;min-height:56px}
+.nav .next{flex:2;background:var(--tomato);border-color:var(--tomato);color:var(--on-tomato)}
+.nav button[disabled]{opacity:.35;cursor:default}
+a{color:var(--tomato)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="bar" id="bar" aria-hidden="true"></div>
+  <div class="timer" id="timer" role="timer" aria-live="off">
+    <span class="lbl">Timer</span><span class="t" id="tt">0:00</span>
+    <button id="plus" type="button">+5 min</button><button id="stop" type="button">Stop</button>
+  </div>
+</header>
+<main id="view"></main>
+</div>
+<nav class="nav"><div><button id="back" type="button">Back</button><button id="next" class="next" type="button">Next</button></div></nav>
+
+<script>
+var INGR = [
+ ["Meatballs", [
+  "4 cups day-old crusty artisan bread, crusts removed",
+  "Milk, enough to moisten the bread (water works too)",
+  "1 onion, minced very fine",
+  "1 lb ground beef, 80/20",
+  "1 lb ground pork",
+  "Salt and black pepper",
+  "2 eggs",
+  "Parmigiano Reggiano",
+  "A little basic tomato sauce",
+  "Extra virgin olive oil, for the tray",
+  "Parchment paper"]],
+ ["Tomato sauce", [
+  "Whole peeled tomatoes (the video uses Bianco di Napoli)",
+  "Extra virgin olive oil",
+  "Half a small onion",
+  "A pinch of salt"]],
+ ["To finish", [
+  "More Parmigiano Reggiano, generously",
+  "Good extra virgin olive oil"]]
+];
+
+var STEPS = [
+ {t:"Prep the bread", uses:"Day-old crusty bread",
+  b:["Cut the crusts off a loaf of day-old artisan bread. The crust is dry and would change the texture of the meatballs.","Break the bread into pieces. For 2 lb of meat you want 4 cups of bread."],
+  tip:"Stale bread is better. It soaks up more liquid."},
+ {t:"Make the panade", uses:"Bread, milk",
+  b:["Add milk to the bread, just enough to moisten it. Water works if you have no dairy.","Stir, then let it sit for at least 20 minutes. This soaked bread is called a panade, and it keeps the meatballs juicy and tender.","Preheat the oven to 450°F while you wait."],
+  timer:20, label:"Soak"},
+ {t:"Mince the onion", uses:"1 onion",
+  b:["Mince the onion very fine. Big chunks won’t cook through in the short time the meatballs are in the oven."]},
+ {t:"Mix the meat", uses:"Beef, pork, onion, salt, pepper, eggs, Parmigiano, tomato sauce",
+  b:["In a large bowl, combine 1 lb beef (80/20) and 1 lb pork. The 50/50 blend gives you the fat from the pork.","Add the onion, salt, black pepper, 2 eggs, a little Parmigiano Reggiano and a tiny bit of basic tomato sauce.","The eggs bind the meatballs so they hold together."]},
+  {t:"Add the bread and mix", uses:"The soaked bread",
+  b:["Squeeze the liquid out of the bread and add it to the meat. Save the extra milk if you like.","Mix thoroughly until the mixture is moist and even all the way through."],
+  tip:"Don’t worry about overmixing. The thing to avoid is overcompressing."},
+ {t:"Shape the meatballs", uses:"Parchment, olive oil",
+  b:["Line a tray with parchment paper and drizzle it with extra virgin olive oil.","Scoop, spoon or grab the mixture and form meatballs of about the same size, so they bake evenly.","Keep them rustic and a little craggy. Don’t press them tight, or they turn dense. You want them tender enough to almost fall apart."]},
+ {t:"Roast the meatballs", uses:"Oven at 450°F",
+  b:["Bake at 450°F for 20 to 25 minutes, until caramelized with a crispy outside.","Make the tomato sauce while they roast."],
+  timer:20, label:"Roast"},
+ {t:"Mill the tomatoes", uses:"Whole peeled tomatoes",
+  b:["Pass the whole peeled tomatoes through a food mill to make a puree. Scrape the bottom of the mill.","No food mill? Pulse them with an immersion blender or crush them by hand."]},
+ {t:"Start the sauce", uses:"Dutch oven, olive oil, half a small onion, salt",
+  b:["Coat the bottom of a Dutch oven with olive oil and add half a small onion.","Sauté slowly over gentle heat, not ripping hot, until the onion is translucent and just starting to take color.","Add the tomatoes carefully with a pinch of salt. Bring up to temperature slowly."]},
+ {t:"Braise the meatballs", uses:"Roasted meatballs, tomato sauce",
+  b:["Drop the roasted meatballs into the sauce.","Put the lid on, turn the heat down a touch and simmer gently for 20 minutes.","Braise for 20 minutes at minimum and 45 at most. Much longer and they may start to fall apart."],
+  timer:20, label:"Braise"},
+ {t:"Finish and serve", uses:"Parmigiano, olive oil",
+  b:["The sauce should be thick but not super concentrated.","Top with a generous amount of Parmigiano Reggiano and finish with some really good extra virgin olive oil."]}
+];
+
+var N = STEPS.length, pos = 0;
+var view = document.getElementById("view"), bar = document.getElementById("bar");
+var backB = document.getElementById("back"), nextB = document.getElementById("next");
+var timerEl = document.getElementById("timer"), tt = document.getElementById("tt");
+var checked = {};
+
+function fmt(s){var m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r}
+function render(){
+  var h="";
+  if(pos===0){
+    h+='<h1>Roasted meatballs in tomato sauce</h1><p class="sub">Roasted in the oven first, then braised in sauce. No frying. Makes enough for 2 lb of meat.</p>';
+    INGR.forEach(function(g,gi){
+      h+='<h3>'+g[0]+'</h3><ul>';
+      g[1].forEach(function(x,i){var k=gi+"-"+i;h+='<li><label><input type="checkbox" data-k="'+k+'"'+(checked[k]?' checked':'')+'><span>'+x+'</span></label></li>'});
+      h+='</ul>';
+    });
+    h+='<p class="tip">The video doesn’t give amounts for the milk, onion, cheese or sauce. Go by feel: the mix should be moist and hold together.</p>';
+  } else if(pos<=N){
+    var s=STEPS[pos-1];
+    h+='<p class="count">Step '+pos+' of '+N+'</p><h2>'+s.t+'</h2>';
+    s.b.forEach(function(p){h+='<p>'+p+'</p>'});
+    if(s.uses) h+='<div class="uses"><b>You need</b>'+s.uses+'</div>';
+    if(s.tip) h+='<p class="tip">'+s.tip+'</p>';
+    if(s.timer) h+='<button type="button" class="go" data-start="'+s.timer+'">Start '+s.timer+' min timer</button>';
+  } else {
+    h+='<h1>Dinner’s ready</h1><p>Rustic, tender and juicy. Recipe from Chef Dan Richer in Epicurious 101, <a href="https://youtu.be/OiILm2pXmqc" target="_blank" rel="noopener">“Why We Stopped Frying Meatballs and Use the Oven”</a>.</p><button type="button" id="again">Start over</button>';
+  }
+  view.innerHTML=h;
+  var b="";for(var i=0;i<=N;i++)b+='<i class="'+(i<pos?'on':'')+'"></i>';bar.innerHTML=b;
+  backB.disabled=pos===0;
+  nextB.textContent=pos===0?"Start cooking":pos===N?"Finish":"Next";
+  nextB.style.display=pos>N?"none":"";
+  backB.style.flex=pos>N?"1":"";
+  window.scrollTo(0,0);
+}
+function go(n){
+  pos=Math.max(0,Math.min(N+1,n));
+  var hs=pos===0?"":pos>N?"#done":"#step-"+pos;
+  try{history.replaceState(null,"",location.pathname+location.search+hs)}catch(e){location.hash=hs}
+  render();
+}
+function fromHash(){
+  var h=location.hash.replace("#","");
+  if(h==="done")return N+1;
+  var m=/^step-(\d+)$/.exec(h);
+  return m?Math.max(1,Math.min(N,+m[1])):0;
+}
+backB.onclick=function(){go(pos-1)};
+nextB.onclick=function(){go(pos+1)};
+window.addEventListener("hashchange",function(){pos=fromHash();render()});
+view.addEventListener("change",function(e){if(e.target.dataset.k)checked[e.target.dataset.k]=e.target.checked});
+view.addEventListener("click",function(e){
+  var t=e.target;
+  if(t.dataset.start)addTime(+t.dataset.start*60,true);
+  if(t.id==="again"){checked={};go(0)}
+});
+
+/* Timer: uses an end timestamp so it stays right if the screen sleeps */
+var end=null,tick=null,ctx=null,wake=null;
+function sound(){
+  try{
+    ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();
+    for(var i=0;i<3;i++){
+      var o=ctx.createOscillator(),g=ctx.createGain(),t0=ctx.currentTime+i*0.45;
+      o.frequency.value=880;g.gain.setValueAtTime(0.25,t0);g.gain.exponentialRampToValueAtTime(0.001,t0+0.35);
+      o.connect(g);g.connect(ctx.destination);o.start(t0);o.stop(t0+0.4);
+    }
+  }catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300])}catch(e){}
+}
+function addTime(sec,replace){
+  try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume&&ctx.resume()}catch(e){}
+  var now=Date.now();
+  if(replace||!end||end<=now)end=now+sec*1000;else end+=sec*1000;
+  timerEl.classList.remove("done");timerEl.classList.add("run");
+  try{if(navigator.wakeLock&&!wake)navigator.wakeLock.request("screen").then(function(w){wake=w;w.addEventListener("release",function(){wake=null})}).catch(function(){})}catch(e){}
+  clearInterval(tick);tick=setInterval(update,250);update();
+}
+function update(){
+  if(!end)return;
+  var left=Math.ceil((end-Date.now())/1000);
+  if(left<=0){
+    tt.textContent="0:00";clearInterval(tick);end=null;
+    timerEl.classList.remove("run");timerEl.classList.add("done");
+    document.querySelector(".timer .lbl").textContent="Time’s up";
+    sound();return;
+  }
+  tt.textContent=fmt(left);
+}
+document.getElementById("plus").onclick=function(){document.querySelector(".timer .lbl").textContent="Timer";addTime(300,false)};
+document.getElementById("stop").onclick=function(){
+  clearInterval(tick);end=null;tt.textContent="0:00";
+  timerEl.classList.remove("run","done");document.querySelector(".timer .lbl").textContent="Timer";
+  try{wake&&wake.release()}catch(e){}
+};
+document.addEventListener("visibilitychange",function(){if(!document.hidden)update()});
+
+pos=fromHash();render();
+</script>
+</body>
+</html>
