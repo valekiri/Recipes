@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chipotle mayo, step by step</title>
+<style>
+:root{--bg:#fbf6ee;--ink:#2a1a14;--muted:#7a655a;--accent:#b8341f;--card:#fff;--line:#e6d9c8;--ok:#2f6b3a}
+@media (prefers-color-scheme:dark){:root{--bg:#1d1512;--ink:#f6ece2;--muted:#b6a294;--accent:#ee7b5f;--card:#2a1e19;--line:#4a372d;--ok:#7fcf8c}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:18px/1.5 Georgia,"Times New Roman",serif;display:flex;flex-direction:column;
+padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header{padding:16px 20px 0}
+.back{color:var(--muted);font-size:.9rem;text-decoration:none;display:inline-block;margin-bottom:4px}
+.back:hover{color:var(--accent)}
+h1{margin:0;font-size:1.5rem;line-height:1.2;color:var(--accent)}
+.sub{color:var(--muted);font-size:.9rem;margin-top:2px}
+.bar{height:5px;background:var(--line);margin:12px 20px 0;border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+main{flex:1;overflow-y:auto;padding:20px}
+.count{color:var(--muted);font-size:.9rem;margin-bottom:6px}
+h2{margin:0 0 12px;font-size:1.6rem;line-height:1.25}
+p{margin:0 0 14px}
+.tip{border-left:4px solid var(--accent);padding:6px 12px;background:var(--card);border-radius:0 8px 8px 0;color:var(--muted);font-size:.95rem}
+ul.ing{list-style:none;padding:0;margin:0}
+ul.ing li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+ul.ing input{width:22px;height:22px;margin-top:3px;accent-color:var(--accent);flex:none}
+ul.ing label{flex:1}
+ul.ing li.done label{text-decoration:line-through;color:var(--muted)}
+.group{margin:16px 0 4px;font-weight:bold;color:var(--muted);font-size:.95rem}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 16px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button.go{background:var(--accent);border-color:var(--accent);color:#fff}
+.timer{display:flex;align-items:center;gap:10px;padding:10px 20px;border-top:1px solid var(--line);background:var(--card);flex-wrap:wrap}
+.timer .t{font-size:1.4rem;font-variant-numeric:tabular-nums;min-width:4.2ch}
+.timer.ring{background:var(--accent);color:#fff}
+.timer.ring .t{color:#fff}
+nav{display:flex;gap:12px;padding:12px 20px 16px;border-top:1px solid var(--line)}
+nav button{flex:1;padding:14px}
+nav button:disabled{opacity:.4}
+.start{margin:6px 0 14px}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="Salsas.html">Salsas</a>
+  <h1>Chipotle mayo</h1>
+  <div class="sub">Makes about 1 cup (240 ml) | Keeps up to 3 days in the fridge</div>
+</header>
+<div class="bar"><i id="prog"></i></div>
+<main id="step" aria-live="polite"></main>
+<div class="timer" id="timerBox">
+  <span>Timer</span><span class="t" id="tval">0:00</span>
+  <button id="add5">+5 min</button>
+  <button id="stop">Stop</button>
+</div>
+<nav>
+  <button id="back">Back</button>
+  <button id="next" class="go">Next</button>
+</nav>
+<script>
+/* REPLACE ING and STEPS below with the new recipe (tacos shown as the worked example) */
+var ING=[["Ingredients", ["1 egg", "1 cup (240 ml) avocado oil", "½ tsp salt, plus more as needed", "Juice from 1 lime", "1 chipotle in adobo", "1 clove garlic", "Water, as needed (optional)"]]];
+var STEPS=[{"t": "Gather the ingredients", "ing": true}, {"t": "Fill the blender cup", "b": "Add the egg, oil, salt, lime juice, chipotle and garlic to a blender cup."}, {"t": "Emulsify", "b": "With an immersion blender, start at the bottom of the cup and blend, slowly working up to the top, until it is fully emulsified into mayonnaise."}, {"t": "Taste and serve", "b": "Pour into a serving bowl and taste for salt.", "tip": "For a saucier mayo, stir in water 1 tbsp (15 ml) at a time. Serve on Fried Avocado Tacos or Fried Chicken."}];
+var i=0, remaining=0, tick=null, ringing=false, checked={};
+var el=function(id){return document.getElementById(id)};
+function fmt(s){var m=Math.floor(s/60),r=s%60;return m+":"+(r<10?"0":"")+r}
+function render(){
+  var s=STEPS[i],h='<div class="count">Step '+(i+1)+' of '+STEPS.length+'</div><h2>'+s.t+'</h2>';
+  if(s.ing){
+    h+='<ul class="ing">';
+    ING.forEach(function(g,gi){
+      h+='</ul><div class="group">'+g[0]+'</div><ul class="ing">';
+      g[1].forEach(function(x,xi){
+        var k=gi+"-"+xi;
+        h+='<li class="'+(checked[k]?'done':'')+'"><input type="checkbox" id="c'+k+'" data-k="'+k+'"'+(checked[k]?' checked':'')+'><label for="c'+k+'">'+x+'</label></li>';
+      });
+    });
+    h+='</ul>';
+  } else {
+    h+='<p>'+s.b+'</p>';
+    if(s.timer) h+='<div class="start"><button class="go" data-t="'+s.timer+'">'+s.label+'</button></div>';
+    if(s.tip) h+='<div class="tip">'+s.tip+'</div>';
+  }
+  el('step').innerHTML=h;
+  el('step').scrollTop=0;
+  el('prog').style.width=((i+1)/STEPS.length*100)+'%';
+  el('back').disabled=(i===0);
+  el('next').textContent=(i===STEPS.length-1)?'Done':'Next';
+}
+function beep(){
+  try{
+    var C=window.AudioContext||window.webkitAudioContext,c=new C();
+    [0,0.4,0.8].forEach(function(d){var o=c.createOscillator(),g=c.createGain();o.frequency.value=880;o.connect(g);g.connect(c.destination);
+      g.gain.setValueAtTime(.2,c.currentTime+d);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d+.3);o.start(c.currentTime+d);o.stop(c.currentTime+d+.3)});
+  }catch(e){}
+  try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}
+}
+function show(){el('tval').textContent=fmt(remaining)}
+function run(){
+  if(tick)return;
+  tick=setInterval(function(){
+    remaining--;show();
+    if(remaining<=0){clearInterval(tick);tick=null;remaining=0;show();ringing=true;el('timerBox').classList.add('ring');beep()}
+  },1000);
+}
+function addTime(sec){
+  if(ringing)stopTimer(true);
+  remaining+=sec;show();run();
+}
+function stopTimer(keep){
+  clearInterval(tick);tick=null;ringing=false;el('timerBox').classList.remove('ring');
+  if(!keep){remaining=0}
+  show();
+}
+el('add5').onclick=function(){addTime(300)};
+el('stop').onclick=function(){stopTimer(false)};
+el('back').onclick=function(){if(i>0){i--;render()}};
+el('next').onclick=function(){if(i<STEPS.length-1){i++;render()}else{i=0;render()}};
+el('step').addEventListener('click',function(e){
+  var t=e.target.getAttribute&&e.target.getAttribute('data-t');
+  if(t){stopTimer(false);remaining=parseInt(t,10);show();run()}
+});
+el('step').addEventListener('change',function(e){
+  var k=e.target.getAttribute('data-k');
+  if(k){checked[k]=e.target.checked;e.target.closest('li').classList.toggle('done',e.target.checked)}
+});
+render();
+</script>
+</body>
+</html>
